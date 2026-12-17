@@ -79,6 +79,28 @@ function Profile() {
     <main>
       <h1>My Profile</h1>
 
+      {profile.role === 'ADMIN' && (
+        <section className="profile-stats">
+          <h2>Admin Statistics</h2>
+          <p>Total Users: {profile.admin_total_users ?? 0}</p>
+          <p>Total Courses: {profile.admin_total_courses ?? 0}</p>
+        </section>
+      )}
+
+      {profile.role === 'INSTRUCTOR' && (
+        <section className="profile-stats">
+          <h2>Instructor Statistics</h2>
+          <p>My Courses: {profile.instructor_course_count ?? 0}</p>
+        </section>
+      )}
+
+      {profile.role === 'STUDENT' && (
+        <section className="profile-stats">
+          <h2>Student Statistics</h2>
+          <p>Enrolled Courses: {profile.student_enrollment_count ?? 0}</p>
+        </section>
+      )}
+
       <form onSubmit={handleSubmit}>
         <div>
           <label>Username</label>
