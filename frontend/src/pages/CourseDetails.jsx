@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import axios from "axios";
+import api from "../api/axiosInstance";
 
 function CourseDetails() {
   const { id } = useParams();
@@ -12,8 +12,9 @@ function CourseDetails() {
   const [enrolling, setEnrolling] = useState(false);
 
   useEffect(() => {
-    axios
-      .get(`http://127.0.0.1:8000/api/courses/${id}/`)
+    axios;
+    api
+      .get(`courses/${id}/`)
       .then((response) => {
         setCourse(response.data);
       })
@@ -30,17 +31,7 @@ function CourseDetails() {
     const accessToken = sessionStorage.getItem("access");
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/courses/enroll/",
-        {
-          course: id,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
+      const response = api.post("courses/enroll/", { course: id });
 
       setMessage("Successfully enrolled in this course.");
     } catch (error) {
