@@ -20,6 +20,9 @@ from django.utils.encoding import force_str
 from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
 
+from rest_framework.generics import RetrieveUpdateAPIView
+from .serializers import ProfileSerializer
+
 
 class RegisterAPIView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
@@ -127,3 +130,11 @@ class ResetPasswordAPIView(APIView):
             {'message': 'Password reset successful.'},
             status=status.HTTP_200_OK
         )
+
+
+class ProfileAPIView(RetrieveUpdateAPIView):
+    serializer_class = ProfileSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user

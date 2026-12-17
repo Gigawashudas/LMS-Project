@@ -1,4 +1,3 @@
-
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordResetForm
@@ -71,5 +70,9 @@ class ForgotPasswordSerializer(serializers.Serializer):
         if form.is_valid():
             form.save(
                 request=self.context.get("request"),
-                use_https=False
+                use_https=False,
+                domain_override="localhost:5173",
+                email_template_name="accounts/password_reset_email.txt",
+                html_email_template_name="accounts/password_reset_email.html",
+                subject_template_name="accounts/password_reset_subject.txt",
             )
