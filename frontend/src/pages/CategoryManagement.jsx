@@ -1,63 +1,112 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 function CategoryManagement() {
-  const [categories, setCategories] = useState([])
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [categories, setCategories] = useState([]);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const accessToken = sessionStorage.getItem('access')
+  const [editingId, setEditingId] = useState(null);
+  const [editName, setEditName] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+
+  const accessToken = sessionStorage.getItem("access");
+
+  const headers = {
+    Authorization: `Bearer ${accessToken}`,
+  };
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/courses/categories/')
+    axios
+      .get("http://127.0.0.1:8000/api/courses/categories/")
       .then((response) => {
-        setCategories(response.data)
+        setCategories(response.data);
       })
       .catch(() => {
-        setError('Unable to load categories.')
-      })
-  }, [])
+        setError("Unable to load categories.");
+      });
+  }, []);
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
-    setMessage('')
-    setError('')
-    setLoading(true)
+    event.preventDefault();
+    setMessage("");
+    setError("");
+    setLoading(true);
 
     try {
       const response = await axios.post(
-        'http://127.0.0.1:8000/api/courses/categories/',
-        {
-          name,
-          description,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      )
+        "http://127.0.0.1:8000/api/courses/categories/",
+        { name, description },
+        { headers },
+      );
 
-      setCategories((previousCategories) => [
-        ...previousCategories,
-        response.data,
-      ])
-
-      setName('')
-      setDescription('')
-      setMessage('Category created successfully.')
+      setCategories((previous) => [...previous, response.data]);
+      setName("");
+      setDescription("");
+      setMessage("Category created successfully.");
     } catch (error) {
-      setError(
-        error.response?.data?.name?.[0] ||
-        'Unable to create category.'
-      )
+      setError(error.response?.data?.name?.[0] || "Unable to create category.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
+
+  const handleEdit = (category) => {
+    setEditingId(category.id);
+    setEditName(category.name);
+    setEditDescription(category.description);
+    setMessage("");
+    setError("");
+  };
+
+  const handleUpdate = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    setError("");
+
+    try {
+      const response = await axios.patch(
+        `http://127.0.0.1:8000/api/courses/categories/${editingId}/`,
+        {
+          name: editName,
+          description: editDescription,
+        },
+        { headers },
+      );
+
+      setCategories((previous) =>
+        previous.map((item) => (item.id === editingId ? response.data : item)),
+      );
+
+      setEditingId(null);
+      setMessage("Category updated successfully.");
+    } catch (error) {
+      setError(error.response?.data?.name?.[0] || "Unable to update category.");
+    }
+  };
+
+  const handleDelete = async (categoryId) => {
+    setMessage("");
+    setError("");
+
+    try {
+      await axios.delete(
+        `http://127.0.0.1:8000/api/courses/categories/${categoryId}/`,
+        { headers },
+      );
+
+      setCategories((previous) =>
+        previous.filter((item) => item.id !== categoryId),
+      );
+
+      setMessage("Category deleted successfully.");
+    } catch (error) {
+      setError("Unable to delete category.");
+    }
+  };
 
   return (
     <main>
@@ -85,24 +134,59 @@ function CategoryManagement() {
           />
         </div>
 
-        {message && <p>{message}</p>}
-        {error && <p>{error}</p>}
-
         <button type="submit" disabled={loading}>
-          {loading ? 'Creating...' : 'Create Category'}
+          {loading ? "Creating..." : "Create Category"}
         </button>
       </form>
+
+      {message && <p>{message}</p>}
+      {error && <p>{error}</p>}
 
       <h2>Available Categories</h2>
 
       {categories.map((category) => (
         <div key={category.id}>
-          <h3>{category.name}</h3>
-          <p>{category.description}</p>
+          {editingId === category.id ? (
+            <form onSubmit={handleUpdate}>
+              <div>
+                <label htmlFor="edit-category-name">Category Name</label>
+                <input
+                  id="edit-category-name"
+                  value={editName}
+                  onChange={(event) => setEditName(event.target.value)}
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="edit-category-description">Description</label>
+                <textarea
+                  id="edit-category-description"
+                  value={editDescription}
+                  onChange={(event) => setEditDescription(event.target.value)}
+                />
+              </div>
+
+              <button type="submit">Save Changes</button>
+
+              <button type="button" onClick={() => setEditingId(null)}>
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <>
+              <h3>{category.name}</h3>
+              <p>{category.description}</p>
+
+              <button onClick={() => handleEdit(category)}>Edit</button>
+
+              <button onClick={() => handleDelete(category.id)}>Delete</button>
+            </>
+          )}
         </div>
       ))}
     </main>
-  )
+  );
 }
 
-export default CategoryManagement
+export default CategoryManagement;
