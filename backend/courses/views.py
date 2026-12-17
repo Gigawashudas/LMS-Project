@@ -34,7 +34,10 @@ class CourseDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsInstructorOrReadOnly]
 
     def get_queryset(self):
-        if self.request.user.role == "INSTRUCTOR":
+        if (
+        self.request.user.is_authenticated
+        and self.request.user.role == "INSTRUCTOR"
+    ):
             return Course.objects.filter(instructor=self.request.user)
 
         return Course.objects.all()
