@@ -17,13 +17,7 @@ function Profile() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const accessToken = sessionStorage.getItem('access')
-
-    api.get('accounts/profile/', {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    })
+    api.get('accounts/profile/')
       .then((response) => {
         setProfile(response.data)
       })
@@ -47,8 +41,6 @@ function Profile() {
     setError('')
     setLoading(true)
 
-    const accessToken = sessionStorage.getItem('access')
-
     try {
       const response = await api.patch(
         'accounts/profile/',
@@ -58,11 +50,6 @@ function Profile() {
           last_name: profile.last_name,
           phone: profile.phone,
           bio: profile.bio,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
         }
       )
 
