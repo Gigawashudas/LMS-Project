@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../api/axiosInstance";
 import { Link, useNavigate } from "react-router-dom";
 
 function Login() {
@@ -15,21 +15,23 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/accounts/login/",
-        {
-          username,
-          password,
-        },
-      );
+      const response = await api.post("accounts/login/", {
+        username,
+        password,
+      });
 
       sessionStorage.setItem("access", response.data.access);
       sessionStorage.setItem("refresh", response.data.refresh);
 
+      const profileResponse = await api.get("accounts/profile/");
+      sessionStorage.setItem("role", profileResponse.data.role);
+
       navigate("/profile");
     } catch (error) {
+      sessionStorage.clear();
       setError(
-        error.response?.data?.detail || "Login failed. Check your credentials.",
+        error.response?.data?.detail ||
+        "Login failed. Check your credentials."
       );
     } finally {
       setLoading(false);

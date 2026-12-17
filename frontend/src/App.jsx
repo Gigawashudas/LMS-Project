@@ -1,4 +1,11 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useLocation,
+} from "react-router-dom";
+
 import Login from "./pages/Login";
 import "./App.css";
 import Register from "./pages/Register";
@@ -24,20 +31,47 @@ function Home() {
   );
 }
 
-function App() {
+function AppContent() {
+  useLocation();
+
+  const accessToken = sessionStorage.getItem("access");
+  const userRole = sessionStorage.getItem("role");
+
   return (
-    <BrowserRouter>
+    <>
       <nav>
         <Link to="/">Home</Link>
-        <Link to="/login">Login</Link>
-        <Link to="/register">Register</Link>
-        <Link to="/profile">Profile</Link>
         <Link to="/courses">Courses</Link>
-        <Link to="/instructor/courses">Manage Courses</Link>
-        <Link to="/admin/dashboard">Admin Dashboard</Link>
-        <Link to="/admin/categories">Categories</Link>
-        <Logout />
-        <Link to="/my-enrollments">My Enrollments</Link>
+
+        {!accessToken && (
+          <>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
+          </>
+        )}
+
+        {accessToken && (
+          <>
+            <Link to="/profile">Profile</Link>
+
+            {userRole === "INSTRUCTOR" && (
+              <Link to="/instructor/courses">Manage Courses</Link>
+            )}
+
+            {userRole === "ADMIN" && (
+              <>
+                <Link to="/admin/dashboard">Admin Dashboard</Link>
+                <Link to="/admin/categories">Categories</Link>
+              </>
+            )}
+
+            {userRole === "STUDENT" && (
+              <Link to="/my-enrollments">My Enrollments</Link>
+            )}
+
+            <Logout />
+          </>
+        )}
       </nav>
 
       <Routes>
@@ -46,6 +80,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+
         <Route
           path="/profile"
           element={
@@ -54,8 +89,10 @@ function App() {
             </ProtectedRoute>
           }
         />
+
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:id" element={<CourseDetails />} />
+
         <Route
           path="/instructor/courses"
           element={
@@ -64,6 +101,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/admin/dashboard"
           element={
@@ -72,6 +110,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/admin/categories"
           element={
@@ -80,6 +119,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/my-enrollments"
           element={
@@ -89,6 +129,14 @@ function App() {
           }
         />
       </Routes>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }
