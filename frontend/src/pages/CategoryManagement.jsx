@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/axiosInstance";
 
 function CategoryManagement() {
   const [categories, setCategories] = useState([]);
@@ -21,7 +21,7 @@ function CategoryManagement() {
 
   useEffect(() => {
     axios
-      .get("http://127.0.0.1:8000/api/courses/categories/")
+      .get("courses/categories/")
       .then((response) => {
         setCategories(response.data);
       })
@@ -37,8 +37,8 @@ function CategoryManagement() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/courses/categories/",
+      const response = await api.post(
+        "courses/categories/",
         { name, description },
         { headers },
       );
@@ -68,8 +68,8 @@ function CategoryManagement() {
     setError("");
 
     try {
-      const response = await axios.patch(
-        `http://127.0.0.1:8000/api/courses/categories/${editingId}/`,
+      const response = await api.patch(
+        `courses/categories/${editingId}/`,
         {
           name: editName,
           description: editDescription,
@@ -93,8 +93,8 @@ function CategoryManagement() {
     setError("");
 
     try {
-      await axios.delete(
-        `http://127.0.0.1:8000/api/courses/categories/${categoryId}/`,
+      await api.delete(
+        `courses/categories/${categoryId}/`,
         { headers },
       );
 

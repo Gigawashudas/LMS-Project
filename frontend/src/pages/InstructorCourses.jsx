@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/axiosInstance";
 
 function InstructorCourses() {
   const [title, setTitle] = useState("");
@@ -22,7 +22,7 @@ function InstructorCourses() {
     const accessToken = sessionStorage.getItem("access");
 
     axios
-      .get("http://127.0.0.1:8000/api/courses/", {
+      .get("courses/", {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
@@ -37,7 +37,7 @@ function InstructorCourses() {
 
   useEffect(() => {
     axios
-      .get("http://127.0.0.1:8000/api/courses/categories/")
+      .get("courses/categories/")
       .then((response) => {
         setCategories(response.data);
       })
@@ -55,8 +55,8 @@ function InstructorCourses() {
     const accessToken = sessionStorage.getItem("access");
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/courses/",
+      const response = await api.post(
+        "courses/",
         {
           title,
           description,
@@ -96,8 +96,8 @@ function InstructorCourses() {
     const accessToken = sessionStorage.getItem("access");
 
     try {
-      const response = await axios.patch(
-        `http://127.0.0.1:8000/api/courses/${editingCourseId}/`,
+      const response = await api.patch(
+        `courses/${editingCourseId}/`,
         {
           title: editTitle,
           description: editDescription,
@@ -126,7 +126,7 @@ function InstructorCourses() {
     const accessToken = sessionStorage.getItem("access");
 
     try {
-      await axios.delete(`http://127.0.0.1:8000/api/courses/${courseId}/`, {
+      await api.delete(`courses/${courseId}/`, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },

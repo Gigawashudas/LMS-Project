@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/axiosInstance";
 
 function AdminDashboard() {
   const [dashboard, setDashboard] = useState(null);
@@ -9,7 +9,7 @@ function AdminDashboard() {
     const accessToken = sessionStorage.getItem("access");
 
     axios
-      .get("http://127.0.0.1:8000/api/dashboard/", {
+      .get("dashboard/", {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },

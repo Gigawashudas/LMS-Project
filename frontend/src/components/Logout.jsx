@@ -1,4 +1,4 @@
-import axios from 'axios'
+import api from '../api/axiosInstance'
 import { useNavigate } from 'react-router-dom'
 
 function Logout() {
@@ -10,8 +10,8 @@ function Logout() {
 
     try {
       if (accessToken && refreshToken) {
-        await axios.post(
-          'http://127.0.0.1:8000/api/accounts/logout/',
+        await api.post(
+          'accounts/logout/',
           {
             refresh: refreshToken,
           },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
+import api from '../api/axiosInstance'
 
 function Profile() {
   const [profile, setProfile] = useState({
@@ -19,7 +19,7 @@ function Profile() {
   useEffect(() => {
     const accessToken = sessionStorage.getItem('access')
 
-    axios.get('http://127.0.0.1:8000/api/accounts/profile/', {
+    api.get('accounts/profile/', {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -50,8 +50,8 @@ function Profile() {
     const accessToken = sessionStorage.getItem('access')
 
     try {
-      const response = await axios.patch(
-        'http://127.0.0.1:8000/api/accounts/profile/',
+      const response = await api.patch(
+        'accounts/profile/',
         {
           email: profile.email,
           first_name: profile.first_name,
