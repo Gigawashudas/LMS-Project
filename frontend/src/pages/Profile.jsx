@@ -10,16 +10,19 @@ function Profile() {
     role: '',
     phone: '',
     bio: '',
+    avatar: null,
   })
 
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [avatarPreview, setAvatarPreview] = useState('')
 
   useEffect(() => {
     api.get('accounts/profile/')
       .then((response) => {
         setProfile(response.data)
+        setAvatarPreview(response.data.avatar || '')
       })
       .catch(() => {
         setError('Unable to load profile.')
@@ -35,6 +38,18 @@ function Profile() {
     }))
   }
 
+  const handleAvatarChange = (event) => {
+    const file = event.target.files[0]
+
+    if (file) {
+      setProfile((previousProfile) => ({
+        ...previousProfile,
+        avatar: file,
+      }))
+      setAvatarPreview(URL.createObjectURL(file))
+    }
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault()
     setMessage('')
@@ -42,15 +57,20 @@ function Profile() {
     setLoading(true)
 
     try {
+      const formData = new FormData()
+      formData.append('email', profile.email)
+      formData.append('first_name', profile.first_name)
+      formData.append('last_name', profile.last_name)
+      formData.append('phone', profile.phone)
+      formData.append('bio', profile.bio)
+
+      if (profile.avatar instanceof File) {
+        formData.append('avatar', profile.avatar)
+      }
+
       const response = await api.patch(
         'accounts/profile/',
-        {
-          email: profile.email,
-          first_name: profile.first_name,
-          last_name: profile.last_name,
-          phone: profile.phone,
-          bio: profile.bio,
-        }
+        formData
       )
 
       setProfile(response.data)
@@ -89,6 +109,26 @@ function Profile() {
       )}
 
       <form onSubmit={handleSubmit}>
+        <div>
+          <label htmlFor="avatar">Profile Picture</label>
+          {avatarPreview && (
+            <div>
+              <img
+                src={avatarPreview}
+                alt="Profile"
+                width="120"
+                height="120"
+                style={{ objectFit: 'cover', borderRadius: '50%' }}
+              />
+            </div>
+          )}
+          <input
+            id="avatar"
+            type="file"
+            accept="image/*"
+            onChange={handleAvatarChange}
+          />
+        </div>
         <div>
           <label>Username</label>
           <input value={profile.username} readOnly />
