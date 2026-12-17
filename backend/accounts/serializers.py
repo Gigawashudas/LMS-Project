@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordResetForm
+from courses.models import Course, Enrollment
 
 User = get_user_model()
 
@@ -34,6 +35,10 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class ProfileSerializer(serializers.ModelSerializer):
+    admin_total_users = serializers.SerializerMethodField()
+    admin_total_courses = serializers.SerializerMethodField()
+    instructor_course_count = serializers.SerializerMethodField()
+    student_enrollment_count = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -48,6 +53,10 @@ class ProfileSerializer(serializers.ModelSerializer):
             'bio',
             'avatar',
             'date_joined',
+            'admin_total_users',
+            'admin_total_courses',
+            'instructor_course_count',
+            'student_enrollment_count',
         ]
 
         read_only_fields = [
@@ -55,7 +64,31 @@ class ProfileSerializer(serializers.ModelSerializer):
             'username',
             'role',
             'date_joined',
+            'admin_total_users',
+            'admin_total_courses',
+            'instructor_course_count',
+            'student_enrollment_count',
         ]
+
+    def get_admin_total_users(self, obj):
+        if obj.role == User.Role.ADMIN:
+            return User.objects.count()
+        return None
+
+    def get_admin_total_courses(self, obj):
+        if obj.role == User.Role.ADMIN:
+            return Course.objects.count()
+        return None
+
+    def get_instructor_course_count(self, obj):
+        if obj.role == User.Role.INSTRUCTOR:
+            return Course.objects.filter(instructor=obj).count()
+        return None
+
+    def get_student_enrollment_count(self, obj):
+        if obj.role == User.Role.STUDENT:
+            return Enrollment.objects.filter(student=obj).count()
+        return None
 
 
 class ForgotPasswordSerializer(serializers.Serializer):
