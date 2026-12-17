@@ -96,7 +96,7 @@ function AppContent() {
         <Route
           path="/instructor/courses"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["INSTRUCTOR"]}>
               <InstructorCourses />
             </ProtectedRoute>
           }
@@ -105,7 +105,7 @@ function AppContent() {
         <Route
           path="/admin/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
               <AdminDashboard />
             </ProtectedRoute>
           }
@@ -114,7 +114,7 @@ function AppContent() {
         <Route
           path="/admin/categories"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
               <CategoryManagement />
             </ProtectedRoute>
           }
@@ -123,7 +123,7 @@ function AppContent() {
         <Route
           path="/my-enrollments"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["STUDENT"]}>
               <MyEnrollments />
             </ProtectedRoute>
           }
