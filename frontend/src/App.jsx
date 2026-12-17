@@ -12,6 +12,7 @@ import InstructorCourses from "./pages/InstructorCourses";
 import AdminDashboard from "./pages/AdminDashboard";
 import CategoryManagement from "./pages/CategoryManagement";
 import Logout from "./components/Logout";
+import MyEnrollments from "./pages/MyEnrollments";
 
 function Home() {
   return (
@@ -36,6 +37,7 @@ function App() {
         <Link to="/admin/dashboard">Admin Dashboard</Link>
         <Link to="/admin/categories">Categories</Link>
         <Logout />
+        <Link to="/my-enrollments">My Enrollments</Link>
       </nav>
 
       <Routes>
@@ -75,6 +77,14 @@ function App() {
           element={
             <ProtectedRoute>
               <CategoryManagement />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-enrollments"
+          element={
+            <ProtectedRoute>
+              <MyEnrollments />
             </ProtectedRoute>
           }
         />
