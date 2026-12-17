@@ -57,3 +57,10 @@ class MyEnrollmentsAPIView(generics.ListAPIView):
         return Enrollment.objects.filter(
             student=self.request.user
         ).select_related('course')
+
+
+class CategoryDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = [IsAdminOrReadOnly]

@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import (
     CategoryListCreateAPIView,
+    CategoryDetailAPIView,
     CourseListCreateAPIView,
     CourseDetailAPIView,
     EnrollmentCreateAPIView,
@@ -13,4 +14,5 @@ urlpatterns = [
     path('<int:pk>/', CourseDetailAPIView.as_view(), name='course-detail'),
     path('enroll/', EnrollmentCreateAPIView.as_view(), name='enroll-course'),
     path('my-enrollments/', MyEnrollmentsAPIView.as_view(), name='my-enrollments'),
+    path('categories/<int:pk>/',CategoryDetailAPIView.as_view(),name='category-detail'),
 ]
