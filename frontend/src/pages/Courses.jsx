@@ -1,20 +1,21 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from "react";
+import api from "../api/axiosInstance";
+import { Link } from "react-router-dom";
 
 function Courses() {
-  const [courses, setCourses] = useState([])
-  const [error, setError] = useState('')
+  const [courses, setCourses] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/courses/')
+    api
+      .get("courses/")
       .then((response) => {
-        setCourses(response.data)
+        setCourses(response.data);
       })
       .catch(() => {
-        setError('Unable to load courses.')
-      })
-  }, [])
+        setError("Unable to load courses.");
+      });
+  }, []);
 
   return (
     <main>
@@ -31,7 +32,7 @@ function Courses() {
         </div>
       ))}
     </main>
-  )
+  );
 }
 
-export default Courses
+export default Courses;
