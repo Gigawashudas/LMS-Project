@@ -12,7 +12,6 @@ function CourseDetails() {
   const [enrolling, setEnrolling] = useState(false);
 
   useEffect(() => {
-    axios;
     api
       .get(`courses/${id}/`)
       .then((response) => {
@@ -28,10 +27,8 @@ function CourseDetails() {
     setError("");
     setEnrolling(true);
 
-    const accessToken = sessionStorage.getItem("access");
-
     try {
-      const response = api.post("courses/enroll/", { course: id });
+      await api.post("courses/enroll/", { course: id });
 
       setMessage("Successfully enrolled in this course.");
     } catch (error) {

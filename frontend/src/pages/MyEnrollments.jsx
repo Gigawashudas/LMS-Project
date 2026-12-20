@@ -9,12 +9,8 @@ function MyEnrollments() {
   useEffect(() => {
     const accessToken = sessionStorage.getItem("access");
 
-    axios
-      .get("courses/my-enrollments/", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      })
+    api
+      .get("courses/my-enrollments/")
       .then((response) => {
         setEnrollments(response.data);
       })

@@ -20,7 +20,7 @@ function CategoryManagement() {
   };
 
   useEffect(() => {
-    axios
+    api
       .get("courses/categories/")
       .then((response) => {
         setCategories(response.data);

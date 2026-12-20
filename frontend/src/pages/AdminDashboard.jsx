@@ -8,12 +8,8 @@ function AdminDashboard() {
   useEffect(() => {
     const accessToken = sessionStorage.getItem("access");
 
-    axios
-      .get("dashboard/", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      })
+    api
+      .get("dashboard/")
       .then((response) => {
         setDashboard(response.data);
       })
